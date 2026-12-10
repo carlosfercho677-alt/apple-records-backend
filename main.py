@@ -129,3 +129,24 @@ def eliminar_album(id: int):
                 )
 
     return {"mensaje": "Álbum eliminado correctamente"}
+
+@app.get("/formatos")
+def obtener_formatos():
+    with psycopg.connect(DATABASE_URL) as conexion:
+        with conexion.cursor() as cursor:
+            cursor.execute("""
+                SELECT id, nombre, descripcion
+                FROM formatos
+                ORDER BY id
+            """)
+
+            formatos = cursor.fetchall()
+
+    return [
+        {
+            "id": formato[0],
+            "nombre": formato[1],
+            "descripcion": formato[2]
+        }
+        for formato in formatos
+    ]
