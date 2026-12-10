@@ -1,8 +1,10 @@
 import os
 import psycopg
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from dotenv import load_dotenv
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+from decimal import Decimal
+from psycopg.errors import ForeignKeyViolation, UniqueViolation
 
 load_dotenv()
 
@@ -15,6 +17,16 @@ class Album(BaseModel):
     anio: int
     genero: str
     portada_url: str | None = None
+
+class Edicion(BaseModel):
+    album_id: int
+    formato_id: int
+    precio: Decimal = Field(ge=0, max_digits=10, decimal_places=2)
+    stock: int = Field(ge=0)
+
+class EdicionActualizar(BaseModel):
+    precio: Decimal = Field(ge=0, max_digits=10, decimal_places=2)
+    stock: int = Field(ge=0)
 
 
 @app.get("/")
@@ -150,3 +162,165 @@ def obtener_formatos():
         }
         for formato in formatos
     ]
+
+@app.get("/albums/{id}/ediciones")
+def obtener_ediciones_album(id: int):
+    with psycopg.connect(DATABASE_URL) as conexion:
+        with conexion.cursor() as cursor:
+
+            cursor.execute(
+                "SELECT id FROM albums WHERE id = %s",
+                (id,)
+            )
+
+            if cursor.fetchone() is None:
+                raise HTTPException(
+                    status_code=404,
+                    detail="Álbum no encontrado"
+                )
+
+            cursor.execute("""
+                SELECT e.id, f.nombre, e.precio, e.stock
+                FROM ediciones e
+                JOIN formatos f ON e.formato_id = f.id
+                WHERE e.album_id = %s
+            """, (id,))
+
+            ediciones = cursor.fetchall()
+
+            return [
+                {
+                    "id": fila[0],
+                    "formato": fila[1],
+                    "precio": fila[2],
+                    "stock": fila[3]
+                }
+                for fila in ediciones
+            ]
+@app.get("/formatos/{id}/ediciones")
+def obtener_ediciones_formato(id: int):
+    with psycopg.connect(DATABASE_URL) as conexion:
+        with conexion.cursor() as cursor:
+
+            cursor.execute(
+                "SELECT id FROM formatos WHERE id = %s",
+                (id,)
+            )
+
+            if cursor.fetchone() is None:
+                raise HTTPException(
+                    status_code=404,
+                    detail="Formato no encontrado"
+                )
+
+            cursor.execute("""
+                SELECT e.id, a.id, a.titulo, a.artista,
+                       a.anio, a.genero, a.portada_url,
+                       e.precio, e.stock
+                FROM ediciones e
+                JOIN albums a ON e.album_id = a.id
+                WHERE e.formato_id = %s
+            """, (id,))
+
+            ediciones = cursor.fetchall()
+
+            return [
+                {
+                    "id": fila[0],
+                    "album_id": fila[1],
+                    "titulo": fila[2],
+                    "artista": fila[3],
+                    "anio": fila[4],
+                    "genero": fila[5],
+                    "portada_url": fila[6],
+                    "precio": fila[7],
+                    "stock": fila[8]
+                }
+                for fila in ediciones
+            ]
+@app.post("/ediciones")
+def crear_edicion(edicion: Edicion):
+    try:
+        with psycopg.connect(DATABASE_URL) as conexion:
+            with conexion.cursor() as cursor:
+
+                cursor.execute("""
+                    INSERT INTO ediciones
+                    (album_id, formato_id, precio, stock)
+                    VALUES (%s, %s, %s, %s)
+                    RETURNING id
+                """, (
+                    edicion.album_id,
+                    edicion.formato_id,
+                    edicion.precio,
+                    edicion.stock
+                ))
+
+                nuevo_id = cursor.fetchone()[0]
+
+                return {
+                    "id": nuevo_id,
+                    "mensaje": "Edición creada correctamente"
+                }
+
+    except ForeignKeyViolation:
+        raise HTTPException(
+            status_code=404,
+            detail="El álbum o el formato no existe"
+        )
+
+    except UniqueViolation:
+        raise HTTPException(
+            status_code=409,
+            detail="Este álbum ya tiene ese formato"
+        )
+@app.put("/ediciones/{id}")
+def actualizar_edicion(id: int, edicion: EdicionActualizar):
+    with psycopg.connect(DATABASE_URL) as conexion:
+        with conexion.cursor() as cursor:
+
+            cursor.execute("""
+                UPDATE ediciones
+                SET precio = %s, stock = %s
+                WHERE id = %s
+                RETURNING id
+            """, (edicion.precio, edicion.stock, id))
+
+            resultado = cursor.fetchone()
+
+            if resultado is None:
+                raise HTTPException(
+                    status_code=404,
+                    detail="Edición no encontrada"
+                )
+
+            return {
+                "id": resultado[0],
+                "mensaje": "Edición actualizada correctamente"
+            }
+
+@app.delete("/ediciones/{id}")
+def eliminar_edicion(id: int):
+    with psycopg.connect(DATABASE_URL) as conexion:
+        with conexion.cursor() as cursor:
+
+            cursor.execute("""
+                DELETE FROM ediciones
+                WHERE id = %s
+                RETURNING id
+            """, (id,))
+
+            resultado = cursor.fetchone()
+
+            if resultado is None:
+                raise HTTPException(
+                    status_code=404,
+                    detail="Edición no encontrada"
+                )
+
+            return {
+                "id": resultado[0],
+                "mensaje": "Edición eliminada correctamente"
+            }
+
+    
