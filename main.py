@@ -334,5 +334,27 @@ def eliminar_edicion(id: int):
                 "id": resultado[0],
                 "mensaje": "Edición eliminada correctamente"
             }
+@app.get("/albums/{id}")
+def consultar_album(id: int):
+    with psycopg.connect(DATABASE_URL) as conexion:
+        with conexion.cursor() as cursor:
+            cursor.execute("""
+                SELECT id, titulo, artista, anio, genero, portada_url
+                FROM albums
+                WHERE id = %s
+            """, (id,))
+            album = cursor.fetchone()
+
+    if album is None:
+        raise HTTPException(status_code=404, detail="Álbum no encontrado")
+
+    return {
+        "id": album[0],
+        "titulo": album[1],
+        "artista": album[2],
+        "anio": album[3],
+        "genero": album[4],
+        "portada_url": album[5],
+    }
 
     
