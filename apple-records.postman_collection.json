@@ -1,130 +1,568 @@
 {
   "info": {
-    "_postman_id": "56c23200-042c-4106-80c9-97a8b6948040",
-    "name": "API Catalogo de Videojuegos",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "60252937",
-    "_collection_link": "https://go.postman.co/collection/60252937-56c23200-042c-4106-80c9-97a8b6948040?source=collection_link"
+    "name": "Apple Records - Catálogo de álbumes",
+    "description": "Colección REST de Apple Records. Ejecutar las peticiones 01–14 en orden. Las pruebas de escritura crean recursos temporales, guardan los ID devueltos en variables de colección y los eliminan al final. No modificar los ID de prueba con los de álbumes reales. Si se interrumpe la ejecución, conservar los ID temporales para eliminar esos recursos antes de repetir. La colección incluye comprobaciones automáticas de los códigos HTTP 200, 404, 409 y 422.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://apple-records-backend.onrender.com",
+      "type": "string"
+    },
+    {
+      "key": "album_prueba_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "edicion_prueba_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
   "item": [
     {
-      "name": "Listar videojuego",
+      "name": "01. Listar álbumes",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "https://catalogo-videojuegos-4ulc.onrender.com/videojuegos",
-          "protocol": "https",
+          "raw": "{{base_url}}/albums",
           "host": [
-            "catalogo-videojuegos-4ulc",
-            "onrender",
-            "com"
+            "{{base_url}}"
           ],
           "path": [
-            "videojuegos"
+            "albums"
           ]
-        }
+        },
+        "description": "Lista el catálogo."
       },
       "response": []
     },
     {
-      "name": "obtener videojuego por ID.",
+      "name": "02. Buscar álbum por ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "https://catalogo-videojuegos-4ulc.onrender.com/videojuegos/1",
-          "protocol": "https",
+          "raw": "{{base_url}}/albums/1",
           "host": [
-            "catalogo-videojuegos-4ulc",
-            "onrender",
-            "com"
+            "{{base_url}}"
           ],
           "path": [
-            "videojuegos",
+            "albums",
             "1"
           ]
-        }
+        },
+        "description": "Ejemplo de consulta de Abbey Road (ID 1)."
       },
       "response": []
     },
     {
-      "name": "Añadir videojuego",
+      "name": "03. Agregar álbum de prueba",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "if (pm.response.code === 200) {",
+              "    const datos = pm.response.json();",
+              "    pm.test(\"Devuelve ID válido\", function () {",
+              "        pm.expect(datos.id).to.be.a(\"number\");",
+              "    });",
+              "    if (Number.isInteger(datos.id)) pm.collectionVariables.set(\"album_prueba_id\", String(datos.id));",
+              "}"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "POST",
-        "header": [],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/albums",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "albums"
+          ]
+        },
+        "description": "Crea un álbum temporal. Guarda su ID para las peticiones siguientes. No repetir sin eliminar antes el álbum de prueba.",
         "body": {
           "mode": "raw",
-          "raw": "{\r\n  \"titulo\": \"Rocket League\",\r\n  \"plataforma\": \"PC\",\r\n  \"genero\": \"Deportes\",\r\n  \"anio\": 2015,\r\n  \"precio\": 0,\r\n  \"imagen_url\": null\r\n}",
+          "raw": "{\n  \"titulo\": \"Álbum de prueba\",\n  \"artista\": \"The Beatles\",\n  \"anio\": 1970,\n  \"genero\": \"Rock\",\n  \"portada_url\": null\n}",
           "options": {
             "raw": {
               "language": "json"
             }
           }
-        },
-        "url": {
-          "raw": "https://catalogo-videojuegos-4ulc.onrender.com/videojuegos",
-          "protocol": "https",
-          "host": [
-            "catalogo-videojuegos-4ulc",
-            "onrender",
-            "com"
-          ],
-          "path": [
-            "videojuegos"
-          ]
         }
       },
       "response": []
     },
     {
-      "name": "Modificar videojuego",
+      "name": "04. Editar álbum de prueba",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "PUT",
-        "header": [],
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/albums/{{album_prueba_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "albums",
+            "{{album_prueba_id}}"
+          ]
+        },
+        "description": "Modifica únicamente el álbum creado en la petición 03.",
         "body": {
           "mode": "raw",
-          "raw": "{\r\n  \"titulo\": \"Rocket League\",\r\n  \"plataforma\": \"PS5\",\r\n  \"genero\": \"Deportes\",\r\n  \"anio\": 2015,\r\n  \"precio\": 0,\r\n  \"imagen_url\": null\r\n}",
+          "raw": "{\n  \"titulo\": \"Álbum de prueba editado\",\n  \"artista\": \"The Beatles\",\n  \"anio\": 1970,\n  \"genero\": \"Rock\",\n  \"portada_url\": null\n}",
           "options": {
             "raw": {
               "language": "json"
             }
           }
-        },
-        "url": {
-          "raw": "https://catalogo-videojuegos-4ulc.onrender.com/videojuegos/8",
-          "protocol": "https",
-          "host": [
-            "catalogo-videojuegos-4ulc",
-            "onrender",
-            "com"
-          ],
-          "path": [
-            "videojuegos",
-            "8"
-          ]
         }
       },
       "response": []
     },
     {
-      "name": "Eliminar videojuego",
+      "name": "05. Listar formatos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/formatos",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "formatos"
+          ]
+        },
+        "description": "Consulta los formatos disponibles."
+      },
+      "response": []
+    },
+    {
+      "name": "06. Añadir edición de prueba",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "if (pm.response.code === 200) {",
+              "    const datos = pm.response.json();",
+              "    pm.test(\"Devuelve ID válido\", function () {",
+              "        pm.expect(datos.id).to.be.a(\"number\");",
+              "    });",
+              "    if (Number.isInteger(datos.id)) pm.collectionVariables.set(\"edicion_prueba_id\", String(datos.id));",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/ediciones",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "ediciones"
+          ]
+        },
+        "description": "Crea la edición de vinilo del álbum de prueba y guarda su ID.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"album_id\": {{album_prueba_id}},\n  \"formato_id\": 1,\n  \"precio\": 29.99,\n  \"stock\": 10\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07. Editar edición de prueba",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/ediciones/{{edicion_prueba_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "ediciones",
+            "{{edicion_prueba_id}}"
+          ]
+        },
+        "description": "Actualiza precio y stock de la edición temporal.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"precio\": 24.99,\n  \"stock\": 20\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "08. Consultar ediciones de un álbum",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/albums/{{album_prueba_id}}/ediciones",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "albums",
+            "{{album_prueba_id}}",
+            "ediciones"
+          ]
+        },
+        "description": "Permite comprobar el precio y el stock actualizados."
+      },
+      "response": []
+    },
+    {
+      "name": "09. Consultar ediciones por formato",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/formatos/1/ediciones",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "formatos",
+            "1",
+            "ediciones"
+          ]
+        },
+        "description": "Consulta las ediciones en vinilo."
+      },
+      "response": []
+    },
+    {
+      "name": "10. Comprobar error 409",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", function () {",
+              "    pm.response.to.have.status(409);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/ediciones",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "ediciones"
+          ]
+        },
+        "description": "Intenta duplicar la edición temporal creada en la petición 06. Debe devolver 409.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"album_id\": {{album_prueba_id}},\n  \"formato_id\": 1,\n  \"precio\": 29.99,\n  \"stock\": 15\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "11. Comprobar error 422",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 422\", function () {",
+              "    pm.response.to.have.status(422);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/ediciones",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "ediciones"
+          ]
+        },
+        "description": "Comprueba que se rechazan precios y existencias negativos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"album_id\": {{album_prueba_id}},\n  \"formato_id\": 1,\n  \"precio\": -10,\n  \"stock\": -5\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "12. Eliminar edición de prueba",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "if (pm.response.code === 200) pm.collectionVariables.set(\"edicion_prueba_id\", \"\");"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "DELETE",
         "header": [],
         "url": {
-          "raw": "https://catalogo-videojuegos-4ulc.onrender.com/videojuegos/8",
-          "protocol": "https",
+          "raw": "{{base_url}}/ediciones/{{edicion_prueba_id}}",
           "host": [
-            "catalogo-videojuegos-4ulc",
-            "onrender",
-            "com"
+            "{{base_url}}"
           ],
           "path": [
-            "videojuegos",
-            "8"
+            "ediciones",
+            "{{edicion_prueba_id}}"
           ]
+        },
+        "description": "Elimina solamente la edición temporal."
+      },
+      "response": []
+    },
+    {
+      "name": "13. Eliminar álbum de prueba",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "if (pm.response.code === 200) pm.collectionVariables.set(\"album_prueba_id\", \"\");"
+            ]
+          }
         }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/albums/{{album_prueba_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "albums",
+            "{{album_prueba_id}}"
+          ]
+        },
+        "description": "Elimina solamente el álbum temporal."
+      },
+      "response": []
+    },
+    {
+      "name": "14. Comprobar error 404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/albums/999999",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "albums",
+            "999999"
+          ]
+        },
+        "description": "Consulta un ID inexistente; debe devolver 404."
       },
       "response": []
     }
