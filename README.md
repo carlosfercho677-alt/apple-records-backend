@@ -138,7 +138,8 @@ Los cambios se integran mediante Pull Requests.
 - [Diagrama DrawSQL](https://drawsql.app/teams/carlos-kc/diagrams/apple-records)
 - [Diseño en Figma](https://www.figma.com/design/VjVm48ARvHAitnkxSfmZs7/)
 
-## Autor
+- [Tablero Kanban (GitHub Projects)](https://github.com/users/carlosfercho677-alt/projects/5/views/1)
 
+## Autor
 Carlos - Proyecto final individual de Desarrollo Web.
 
